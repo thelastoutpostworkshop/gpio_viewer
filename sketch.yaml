@@ -1,5 +1,5 @@
 profiles:
-  next_release:
+  Core_3:
     fqbn: esp32:esp32:esp32s3:UploadSpeed=921600,USBMode=hwcdc,CDCOnBoot=default,MSCOnBoot=default,DFUOnBoot=default,UploadMode=default,CPUFreq=240,FlashMode=qio,FlashSize=8M,PartitionScheme=default_8MB,DebugLevel=none,PSRAM=opi,LoopCore=1,EventsCore=1,EraseFlash=all,JTAGAdapter=default,ZigbeeMode=default
     platforms:
       - platform: esp32:esp32 (3.3.12)
@@ -16,36 +16,25 @@ profiles:
       parity: none
       stop_bits: one
     notes: Testing new dependencies
-  user_setup:
-    fqbn: esp32:esp32:esp32s3:UploadSpeed=921600,USBMode=hwcdc,CDCOnBoot=default,MSCOnBoot=default,DFUOnBoot=default,UploadMode=default,CPUFreq=240,FlashMode=qio,FlashSize=4M,PartitionScheme=default,DebugLevel=none,PSRAM=opi,LoopCore=1,EventsCore=1,EraseFlash=none,JTAGAdapter=default,ZigbeeMode=default
+    build_properties:
+      - For Espressif Arduino 3.x builds
+  Core_4:
+    fqbn: esp32:esp32:esp32s3:UploadSpeed=921600,USBMode=hwcdc,CDCOnBoot=default,MSCOnBoot=default,DFUOnBoot=default,UploadMode=default,CPUFreq=240,FlashMode=qio,FlashSize=8M,PartitionScheme=default_8MB,DebugLevel=none,PSRAM=opi,LoopCore=1,EventsCore=1,EraseFlash=all,JTAGAdapter=default,ZigbeeMode=default
     platforms:
-      - platform: esp32:esp32 (3.2.0)
+      - platform: esp32:esp32 (4.0.0)
         platform_index_url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
     libraries:
-      - ESP Async WebServer (3.6.0)
-      - Async TCP (3.4.7)
+      - ESP Async WebServer (3.12.1)
+      - Async TCP (3.6.1)
       - SimpleRotary (1.1.3)
-    port: COM7
+    port: COM10
     port_config:
       baudrate: "115200"
       lineEnding: "\r\n"
       bits: "8"
       parity: none
       stop_bits: one
-  example:
-    fqbn: esp32:esp32:esp32s3:UploadSpeed=921600,USBMode=hwcdc,CDCOnBoot=default,MSCOnBoot=default,DFUOnBoot=default,UploadMode=default,CPUFreq=240,FlashMode=qio,FlashSize=4M,PartitionScheme=default,DebugLevel=none,PSRAM=disabled,LoopCore=1,EventsCore=1,EraseFlash=none,JTAGAdapter=default,ZigbeeMode=default
-    platforms:
-      - platform: esp32:esp32 (3.3.2)
-        platform_index_url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
-    libraries:
-      - ESP Async WebServer (3.8.1)
-      - Async TCP (3.4.9)
-      - GPIOViewer (1.7.0)
-    port: COM6
-    port_config:
-      baudrate: "115200"
-      lineEnding: "\r\n"
-      bits: "8"
-      parity: none
-      stop_bits: one
-default_profile: next_release
+    notes: Testing new dependencies
+    build_properties:
+      - For Espressif Arduino 4.x builds
+default_profile: Core_3
