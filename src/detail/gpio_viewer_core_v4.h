@@ -9,10 +9,17 @@
 #define GPIOVIEWER_SUPPORTS_ADC
 #endif
 
-#if !defined(NO_PIN_FUNCTIONS) && SOC_TOUCH_SENSOR_SUPPORTED
+#ifndef NO_PIN_FUNCTIONS
 #include <driver/gpio.h>
+
+#if SOC_TOUCH_SENSOR_SUPPORTED
 #include "hal/touch_sensor_periph.h"
 #define GPIOVIEWER_V4_SUPPORTS_TOUCH
+#endif
+
+#if SOC_GPIO_SUPPORT_HP_PERIPH_PD_SLEEP_WAKEUP && defined(GPIO_IS_HP_PERIPH_PD_WAKEUP_VALID_IO)
+#define GPIOVIEWER_V4_SUPPORTS_GPIO_WAKEUP
+#endif
 #endif
 
 namespace gpio_viewer_detail
@@ -36,6 +43,13 @@ namespace gpio_viewer_detail
             }
         }
         return count;
+    }
+#endif
+
+#ifdef GPIOVIEWER_V4_SUPPORTS_GPIO_WAKEUP
+    constexpr bool isWakeCapablePin(int pin)
+    {
+        return GPIO_IS_HP_PERIPH_PD_WAKEUP_VALID_IO(pin);
     }
 #endif
 }

@@ -1046,6 +1046,19 @@ private:
         }
         endPinFunction(&jsonResponse);
 
+#ifdef GPIOVIEWER_V4_SUPPORTS_GPIO_WAKEUP
+        jsonResponse += ",";
+        startPinFunction("Wake-capable", &jsonResponse);
+        for (int pin = 0; pin < maxGPIOPins; ++pin)
+        {
+            if (gpio_viewer_detail::isWakeCapablePin(pin))
+            {
+                addPinFunction("Wake-capable", pin, &jsonResponse);
+            }
+        }
+        endPinFunction(&jsonResponse);
+#endif
+
         jsonResponse += "]}";
 
         request->send(200, "application/json", jsonResponse);
