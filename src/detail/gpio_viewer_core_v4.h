@@ -116,6 +116,26 @@ namespace gpio_viewer_detail
         return info;
     }
 
+#if SOC_SDMMC_HOST_SUPPORTED
+    struct SDMMCBusStatus
+    {
+        int clockKHz = 0;
+        bool ddr = false;
+        bool uhs1 = false;
+    };
+
+    template <typename SdmmcCard>
+    SDMMCBusStatus readSDMMCBusStatus(SdmmcCard &card)
+    {
+        const int clockKHz = card.cardClockKHz();
+        if (clockKHz <= 0)
+        {
+            return {};
+        }
+        return {clockKHz, card.cardIsDDR(), card.cardIsUHS1()};
+    }
+#endif
+
     inline peripheral_bus_type_t readPinOwner(int pin)
     {
         return perimanPinIsValid(pin) ? perimanGetPinBusType(pin) : ESP32_BUS_TYPE_MAX;

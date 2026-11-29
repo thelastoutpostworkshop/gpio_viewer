@@ -21,8 +21,8 @@ Send these diagnostics as optional `/espinfo` fields. Render each row when its d
   - [x] **Web app update.** Show Image Flash Mode in Flash & Sketch when the firmware reports it, with a hint about OTA compatibility.
 - [x] **Network interface MTU.** On v4, `/espinfo` uses `esp_netif_get_mtu()` on the Wi-Fi station interface and `esp_wifi_sta_get_ap_info()` for RSSI and primary channel. The available readings are reported as `network_mtu`, `wifi_rssi`, and `wifi_channel`. [ESP-NETIF API](https://docs.espressif.com/projects/esp-idf/en/v6.1.1/esp32s3/api-reference/network/esp_netif_programming.html)
   - [x] **Web app update.** Show an optional Network section with interface MTU in bytes, Wi-Fi signal strength in dBm, and channel.
-- [ ] **SD/MMC bus status.** For a card already mounted by the sketch using `SD_MMC`, read `cardClockKHz()`, `cardIsDDR()`, and `cardIsUHS1()` to report the negotiated clock and mode. [Arduino SD_MMC source](https://github.com/espressif/arduino-esp32/blob/4.0.0/libraries/SD_MMC/src/SD_MMC.cpp)
-  - [ ] **Web app update.** Add optional Storage rows for the SD/MMC bus clock and mode when the firmware reports a mounted card.
+- [x] **SD/MMC bus status.** On supported v4 boards, sketches can call `updateSDMMCBusStatus(SD_MMC)` after mounting a card to capture the negotiated clock and mode via `cardClockKHz()`, `cardIsDDR()`, and `cardIsUHS1()`. Call it again after unmounting to clear the recorded values. `/espinfo` reports the latest recorded mounted-card status. [Arduino SD_MMC source](https://github.com/espressif/arduino-esp32/blob/4.0.0/libraries/SD_MMC/src/SD_MMC.cpp)
+  - [x] **Web app update.** Show optional Storage rows for SD/MMC bus clock and mode when the firmware reports those values.
 - [ ] **Last wake sources.** Use `esp_sleep_get_wakeup_causes()` to report sources such as timer, GPIO, and touch after a wake. The API is available in both pinned SDKs. Keep the initial GPIOViewer reporting in the v4 path. [ESP-IDF 5.5.6 sleep API](https://github.com/espressif/esp-idf/blob/v5.5.6/components/esp_hw_support/include/esp_sleep.h) [ESP-IDF 6.1.1 sleep API](https://docs.espressif.com/projects/esp-idf/en/v6.1.1/esp32s3/api-reference/system/sleep_modes.html)
   - [ ] **Web app update.** Add a Last Wake Sources row to Runtime & Timers alongside the existing reset diagnostics when the firmware reports a wake source.
 
@@ -37,5 +37,6 @@ Send these diagnostics as optional `/espinfo` fields. Render each row when its d
 - [ ] On ESP32-S3, check Bluetooth Controller before starting BLE and after the sketch enables it.
 - [x] On ESP32-S3, verified that `/espinfo` reports `QIO` and matches the uploaded v4 image descriptor.
 - [x] On ESP32-S3, verified live station readings in `/espinfo`. The MTU was 1500 bytes, RSSI was -59 dBm, and the primary channel was 8.
+- [x] On ESP32-S3, verified that the uploaded standard sketch omits SD/MMC fields from `/espinfo` when it has no recorded card status.
 - [x] On ESP32-S3, verified live `/events` ownership snapshots for GPIO, LEDC, one-shot ADC, and UART, alongside `gpio-state` updates.
 - [ ] Exercise I²C, SPI, and UART ownership changes and verify that the skip setting and live labels follow the current owner.

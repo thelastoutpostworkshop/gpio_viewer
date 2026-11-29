@@ -125,6 +125,18 @@ public:
         this->skipPeripheralPins = skipPeripheralPins;
     }
 
+#if ESP_ARDUINO_VERSION_MAJOR >= 4 && SOC_SDMMC_HOST_SUPPORTED
+    // Call from the sketch's card-management code after mounting or unmounting.
+    template <typename SdmmcCard>
+    void updateSDMMCBusStatus(SdmmcCard &card)
+    {
+        const auto status = gpio_viewer_detail::readSDMMCBusStatus(card);
+        portENTER_CRITICAL(&sdmmcBusStatusMux);
+        sdmmcBusStatus = status;
+        portEXIT_CRITICAL(&sdmmcBusStatusMux);
+    }
+#endif
+
     void connectToWifi(const char *ssid, const char *password)
     {
         WiFi.begin(ssid, password);
@@ -267,6 +279,10 @@ private:
     std::atomic<bool> skipPeripheralPins{true};
     std::array<peripheral_bus_type_t, maxGPIOPins> lastPinOwners{};
     unsigned long lastPinOwnershipSent = 0;
+#if SOC_SDMMC_HOST_SUPPORTED
+    gpio_viewer_detail::SDMMCBusStatus sdmmcBusStatus;
+    portMUX_TYPE sdmmcBusStatusMux = portMUX_INITIALIZER_UNLOCKED;
+#endif
 #else
     bool skipPeripheralPins = true;
 #endif
@@ -512,6 +528,17 @@ private:
         {
             appendField("wifi_channel", String(network.channel), false);
         }
+#if SOC_SDMMC_HOST_SUPPORTED
+        portENTER_CRITICAL(&sdmmcBusStatusMux);
+        const auto storage = sdmmcBusStatus;
+        portEXIT_CRITICAL(&sdmmcBusStatusMux);
+        if (storage.clockKHz > 0)
+        {
+            appendField("sdmmc_clock_khz", String(storage.clockKHz), false);
+            appendRawField("sdmmc_ddr", storage.ddr ? "true" : "false");
+            appendRawField("sdmmc_uhs1", storage.uhs1 ? "true" : "false");
+        }
+#endif
 #endif
         appendField("reset_reason_code", String(static_cast<int>(resetReason)), false);
         appendField("reset_reason", String(resetReasonText), true);

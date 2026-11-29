@@ -81,6 +81,10 @@ WiFi.setHostname("gpioviewer"); // Do not include ".local"
 gpio_viewer.connectToWifi("Your SSID network", "Your WiFi Password");
 ```
 
+### SD/MMC bus status on Arduino-ESP32 core v4
+
+On boards with an SD/MMC host, sketches that use `SD_MMC` can show the bus clock and mode under **ESP32 Information → Storage**. Include `<SD_MMC.h>` after `<gpio_viewer.h>` and call `gpio_viewer.updateSDMMCBusStatus(SD_MMC)` after the sketch mounts the card. Call it again after each remount or after `SD_MMC.end()` to refresh or clear the recorded status.
+
 ## GPIO Supported
 
 - Digital
