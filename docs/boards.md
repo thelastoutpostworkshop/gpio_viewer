@@ -1,0 +1,77 @@
+# ESP32 Boards Supported
+
+[Back to the GPIOViewer README](../README.md#esp32-boards-supported)
+
+Board names and images match the [GPIOViewer web app catalog](https://github.com/thelastoutpostworkshop/GPIOViewerVueApplication/blob/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/boards.json).
+Use **Generic View** for other ESP32 boards, or [open an issue](https://github.com/thelastoutpostworkshop/gpio_viewer/issues) to request a board image.
+
+| Board | Image |
+| --- | --- |
+| AZ Delivery NodeMCU ESP32 | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/AZ-Delivery-NodeMCU-ESP32.png" alt="AZ Delivery NodeMCU ESP32" width="100"> |
+| Cheap Yellow Display (ESP32-2432S028) | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/ESP32-2432S028.png" alt="Cheap Yellow Display (ESP32-2432S028)" width="100"> |
+| DFROBOT Beetle ESP32-C6 | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/DFROBOT_Beetle_ESP32-C6.png" alt="DFROBOT Beetle ESP32-C6" width="100"> |
+| ESP32-CAM | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/ESP32-CAM.png" alt="ESP32-CAM" width="100"> |
+| ESP32-D1-R32 | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/ESP32_D1_R32.png" alt="ESP32-D1-R32" width="100"> |
+| ESP32 DEVKIT V1 (36 pins) | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/ESP32-DEVKITV1-36pins.png" alt="ESP32 DEVKIT V1 (36 pins)" width="100"> |
+| ESP32 C5 DEVKIT V1 | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/ESP32-C5-DevKitC-1.png" alt="ESP32 C5 DEVKIT V1" width="100"> |
+| ESP32 NodeMCU 32S | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/ESP32-NodeMCU-32S.png" alt="ESP32 NodeMCU 32S" width="100"> |
+| ESP32-VROOM-32D (38 pins) | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/ESP32-VROOM-32D.png" alt="ESP32-VROOM-32D (38 pins)" width="100"> |
+| ESP32-VROOM-32D (30 pins) | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/ESP32-VROOM-32D-30pins.png" alt="ESP32-VROOM-32D (30 pins)" width="100"> |
+| ESP32-S3-DevKitM-1-N8 | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/ESP32-S3-DevKitM-1-N8.png" alt="ESP32-S3-DevKitM-1-N8" width="100"> |
+| ESP32-S3-Pico | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/ESP32-S3-Pico.png" alt="ESP32-S3-Pico" width="100"> |
+| ESP32-S3 Super Mini | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/ESP32-S3-Super-Mini.png" alt="ESP32-S3 Super Mini" width="100"> |
+| Waveshare ESP32-S3 Dev Kit C | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/Waveshare-ESP32-S3-Dev-Kit-C.png" alt="Waveshare ESP32-S3 Dev Kit C" width="100"> |
+| Waveshare ESP32-P4-Module-DEV-KIT | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/Waveshare-ESP32-P4-Module-DEV-KIT.png" alt="Waveshare ESP32-P4-Module-DEV-KIT" width="100"> |
+| ESP32-S3-Wroom-1 | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/esp32-s3-wroom-1.png" alt="ESP32-S3-Wroom-1" width="100"> |
+| ESP32-C3 Mini | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/ESP32-C3-Mini.png" alt="ESP32-C3 Mini" width="100"> |
+| ESP32-C3 Mini-1 | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/ESP32-C3-Mini-1.png" alt="ESP32-C3 Mini-1" width="100"> |
+| ESP32-C3 Super Mini | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/ESP32-C3-Super-Mini.png" alt="ESP32-C3 Super Mini" width="100"> |
+| ESP32-C3-Wroom-02 | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/esp32-C3-Wroom-02.png" alt="ESP32-C3-Wroom-02" width="100"> |
+| ESP32 Wroom-32UE | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/esp32-Wroom-32UE.png" alt="ESP32 Wroom-32UE" width="100"> |
+| Adafruit HUZZAH32 | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/adafruit_HUZZAH32.png" alt="Adafruit HUZZAH32" width="100"> |
+| ESP32 EVB | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/ESP32-EVB.png" alt="ESP32 EVB" width="100"> |
+| ESP32 S2 Mini V1.0.0 | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/Esp32%20S2%20Mini%20V1.0.0.png" alt="ESP32 S2 Mini V1.0.0" width="100"> |
+| ESP32 POE | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/ESP32-POE.png" alt="ESP32 POE" width="100"> |
+| ESP32-C3 Zero | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/ESP32-C3-Zero.png" alt="ESP32-C3 Zero" width="100"> |
+| ESP32-C6 Zero | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/ESP32-C6-Zero.png" alt="ESP32-C6 Zero" width="100"> |
+| ESP32-C6 Super Mini | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/ESP32-C6-Super-Mini.png" alt="ESP32-C6 Super Mini" width="100"> |
+| ESP32 Pico Kit v4.1 | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/esp32-pico-kit-v4.1.png" alt="ESP32 Pico Kit v4.1" width="100"> |
+| Freenove ESP32-s3 | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/Freenove-esp32-s3.png" alt="Freenove ESP32-s3" width="100"> |
+| Freenove ESP32-Wroom | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/Freenove-esp32-wroom.png" alt="Freenove ESP32-Wroom" width="100"> |
+| Freenove ESP32-WROVER-CAM | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/Freenove-ESP32-Wrover-CAM.png" alt="Freenove ESP32-WROVER-CAM" width="100"> |
+| Heltec HT-WB32_V3 | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/Heltec%20HT-WB32_V3.png" alt="Heltec HT-WB32_V3" width="100"> |
+| Leaf S3 | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/Leaf-S3.png" alt="Leaf S3" width="100"> |
+| Lilygo T-Display ESP32-S3 | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/lilygo_t_display_esp32S3.png" alt="Lilygo T-Display ESP32-S3" width="100"> |
+| Lilygo-T SIM A7670x | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/Lilygo-T-SIM-A7670x.png" alt="Lilygo-T SIM A7670x" width="100"> |
+| Lilygo T7 Mini32 v1.5 | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/Lilygo-T7-Mini32-v1.5.png" alt="Lilygo T7 Mini32 v1.5" width="100"> |
+| Lolin D32 | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/Lolin-D32.png" alt="Lolin D32" width="100"> |
+| M5Stack AtomS3-Lite (C124) | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/M5Stack-AtomS3-Lite.png" alt="M5Stack AtomS3-Lite (C124)" width="100"> |
+| Nano ESP32 | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/Nano-ESP32.png" alt="Nano ESP32" width="100"> |
+| Nano ESP32-C6 | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/nanoESP32-C6.png" alt="Nano ESP32-C6" width="100"> |
+| Olimex ESP32-P4 | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/Olimex-ESP32-P4.png" alt="Olimex ESP32-P4" width="100"> |
+| ESP32-S3 Zero | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/ESP32-S3-Zero-S3FH4R2.png" alt="ESP32-S3 Zero" width="100"> |
+| FireBeetle 2 ESP32-S3 (N4) | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/FireBeetle-2-ESP32-S3-N4.png" alt="FireBeetle 2 ESP32-S3 (N4)" width="100"> |
+| Sailor Hat ESP32 | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/Sailor-Hat-ESP32.png" alt="Sailor Hat ESP32" width="100"> |
+| Sparkleiot ESP32-C3F | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/Sparkleiot-ESP32-C3F.png" alt="Sparkleiot ESP32-C3F" width="100"> |
+| StickLite V3 ESP32S3 | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/StickLite-V3-ESP32S3.png" alt="StickLite V3 ESP32S3" width="100"> |
+| SOC ESP32 WROOM 32 | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/SOC-ESP32-WROOM-32.png" alt="SOC ESP32 WROOM 32" width="100"> |
+| T-Display S3 AMOLED | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/T-Display-S3-AMOLED.png" alt="T-Display S3 AMOLED" width="100"> |
+| TinyPICO Nano | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/TinyPICO-Nano.png" alt="TinyPICO Nano" width="100"> |
+| TinyPico V3 | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/TinyPico-V3.png" alt="TinyPico V3" width="100"> |
+| TTGO Display V1.1 | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/TTGO-Display-V1.1.png" alt="TTGO Display V1.1" width="100"> |
+| Wemos Lolin32 Lite V1 | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/Wemos-Lolin32-Lite-V1.png" alt="Wemos Lolin32 Lite V1" width="100"> |
+| Wemos Lolin S3 Mini | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/Wemos-Lolin-S3-Mini.png" alt="Wemos Lolin S3 Mini" width="100"> |
+| Wemos D1 Mini ESP32 | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/Wemos-D1-Mini-ESP32.png" alt="Wemos D1 Mini ESP32" width="100"> |
+| WT32-S1 | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/WT32-S1.png" alt="WT32-S1" width="100"> |
+| XIAO ESP32 C3 | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/XIAO-ESP32-C3.png" alt="XIAO ESP32 C3" width="100"> |
+| XIAO ESP32 C6 | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/XIAO-ESP32-C6.png" alt="XIAO ESP32 C6" width="100"> |
+| XIAO ESP32 S3 | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/XIAO-ESP32-S3.png" alt="XIAO ESP32 S3" width="100"> |
+
+## ESP8266 layouts in the web app
+
+The GPIOViewer Arduino library targets ESP32. The app also lists these ESP8266 layouts.
+
+| Board | Image |
+| --- | --- |
+| Wemos D1 Mini ESP8266 | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/Wemos-D1-Mini-ESP8266.png" alt="Wemos D1 Mini ESP8266" width="100"> |
+| NodeMcu ESP8266 | <img src="https://raw.githubusercontent.com/thelastoutpostworkshop/GPIOViewerVueApplication/4fc612743fa8913a523c54cbb93e00f17b23ce8d/public/devboards_images/NodeMcu-ESP8266.png" alt="NodeMcu ESP8266" width="100"> |
