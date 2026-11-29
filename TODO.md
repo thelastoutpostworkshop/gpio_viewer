@@ -15,7 +15,6 @@ Keep v4-specific code in `src/detail/gpio_viewer_core_v4.h`. Use v4-only compile
 For v4-only changes, compile the development sketch with `Core_4` and the shipped example with `example_v4`. Use `Core_3` and `example` for changes that affect the v3 build.
 
 - [ ] Verify the ESP32-S31 ADC diagnostic on hardware after the `/espinfo` field and web app row are implemented.
-- [ ] On ESP32-S3, start BLE in the sketch and verify that `/espinfo` reports BLE.
 - [ ] Verify the SD/MMC clock and mode on hardware after mounting and recording a card with `SD_MMC`, then verify that unmounting and clearing the recorded status removes the fields.
 - [ ] Verify `last_wake_sources` after a timer or GPIO wake on hardware.
 - [ ] Exercise I²C, SPI, and UART ownership changes and verify that the skip setting and live labels follow the current owner.
