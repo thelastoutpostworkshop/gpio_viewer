@@ -15,9 +15,7 @@ profiles:
       bits: "8"
       parity: none
       stop_bits: one
-    notes: Testing new dependencies
-    build_properties:
-      - For Espressif Arduino 3.x builds
+    notes: Testing new dependencies for Espressif Arduino 3.x
   Core_4:
     fqbn: esp32:esp32:esp32s3:UploadSpeed=921600,USBMode=hwcdc,CDCOnBoot=default,MSCOnBoot=default,DFUOnBoot=default,UploadMode=default,CPUFreq=240,FlashMode=qio,FlashSize=8M,PartitionScheme=default_8MB,DebugLevel=none,PSRAM=opi,LoopCore=1,EventsCore=1,EraseFlash=all,JTAGAdapter=default,ZigbeeMode=default
     platforms:
