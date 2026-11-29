@@ -35,7 +35,7 @@
 #endif
 #include <esp_partition.h>
 
-const char *release = "1.7.1";
+const char *release = "1.8.0";
 
 // Hostname for mDNS
 String mdnsHostname = "gpioviewer";
