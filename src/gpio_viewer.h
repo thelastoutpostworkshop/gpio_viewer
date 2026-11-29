@@ -168,6 +168,8 @@ public:
 #endif
 #if defined(SOC_TOUCH_SENSOR_NUM) && SOC_TOUCH_SENSOR_NUM > 0
         readTouchPinsConfiguration();
+#elif defined(GPIOVIEWER_V4_SUPPORTS_TOUCH)
+        TouchPinsCount = gpio_viewer_detail::readTouchPins(TouchPins, maxGPIOPins);
 #endif
 
         if (checkWifiStatus())

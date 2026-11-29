@@ -2,9 +2,11 @@
 
 Start with Touch and Wake-capable badges. The hosted viewer renders pin badges from `/pinfunctions`. Send board-wide status through `/espinfo`.
 
+Keep v4-specific code in `src/detail/gpio_viewer_core_v4.h`. Use v4-only compile-time branches when the shared header needs to call that code.
+
 ## ESP32-S3 pin badges
 
-- [ ] **Restore Touch badges on core v4.** Arduino 4.0.0 still checks `SOC_TOUCH_SENSOR_NUM`, which its ESP-IDF SDK dropped. In the v4 header, check `SOC_TOUCH_SENSOR_SUPPORTED` and use `SOC_TOUCH_MIN_CHAN_ID`, `SOC_TOUCH_MAX_CHAN_ID`, and `touch_sensor_channel_io_map[]` to list valid pins in the existing Touch group. Read the map without initializing the touch driver. On ESP32-S3, verify the group lists GPIO 1–14. [Arduino v4 GPIO source](https://raw.githubusercontent.com/espressif/arduino-esp32/4.0.0/cores/esp32/esp32-hal-gpio.c) [IDF touch map](https://github.com/espressif/esp-idf/blob/v6.1.1/components/esp_hal_touch_sens/include/hal/touch_sensor_periph.h)
+- [x] **Restore Touch badges on core v4.** Arduino 4.0.0 still checks `SOC_TOUCH_SENSOR_NUM`, which its ESP-IDF SDK dropped. The v4 header uses `SOC_TOUCH_SENSOR_SUPPORTED`, `SOC_TOUCH_MIN_CHAN_ID`, `SOC_TOUCH_MAX_CHAN_ID`, and `touch_sensor_channel_io_map[]` to list valid pins in the Touch group. It reads the map without initializing the touch driver. [Arduino v4 GPIO source](https://raw.githubusercontent.com/espressif/arduino-esp32/4.0.0/cores/esp32/esp32-hal-gpio.c) [IDF touch map](https://github.com/espressif/esp-idf/blob/v6.1.1/components/esp_hal_touch_sens/include/hal/touch_sensor_periph.h)
 - [ ] **Show Wake-capable badges.** Use `GPIO_IS_HP_PERIPH_PD_WAKEUP_VALID_IO(pin)` where available to list pins that can wake the chip when the peripheral power domain is down. Use the existing pin-function format so the hosted viewer can display the badge. On ESP32-S3, verify GPIO 0–21 are marked wake-capable. [ESP32-S3 GPIO capabilities](https://github.com/espressif/esp-idf/blob/v6.1.1/components/soc/esp32s3/include/soc/soc_caps.h#L188-L192) [Hosted viewer](https://raw.githubusercontent.com/thelastoutpostworkshop/microcontroller_devkit/main/gpio_viewer_1_5/GPIOViewerVue.js)
 
 ## ESP32-S31 ADC status
@@ -19,7 +21,8 @@ Start with Touch and Wake-capable badges. The hosted viewer renders pin badges f
 
 ## Validation
 
-- [ ] Compile the development sketch with `Core_3` and `Core_4`. Compile the shipped example with `example` and `example_v4`.
-- [ ] On ESP32-S3, check `/pinfunctions` and the viewer’s Pin Details against the expected Touch and Wake-capable GPIO lists.
+- [ ] For v4-only changes, compile the development sketch with `Core_4` and the shipped example with `example_v4`. Use `Core_3` and `example` for changes that affect the v3 build.
+- [ ] On ESP32-S3, check `/pinfunctions` and the viewer’s Pin Details for Touch badges on GPIO 1–14.
+- [ ] On ESP32-S3, check `/pinfunctions` and the viewer’s Pin Details for Wake-capable badges on GPIO 0–21.
 - [ ] Verify the ESP32-S31 ADC status and check that the viewer accepts responses from firmware that predates the new fields.
 - [ ] Exercise I²C, SPI, and UART ownership changes and verify that the skip setting and live labels follow the current owner.
