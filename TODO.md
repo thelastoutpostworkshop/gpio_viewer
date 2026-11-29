@@ -1,0 +1,23 @@
+# Arduino-ESP32 v4 monitoring plan
+
+Start with the pin badges that the hosted viewer already displays. Send static pin capabilities through `/pinfunctions` and board-wide status through `/espinfo`.
+
+## ESP32-S3 pin badges
+
+- [ ] **Restore Touch badges on core v4.** Arduino 4.0.0 still checks `SOC_TOUCH_SENSOR_NUM`, which its ESP-IDF SDK dropped. In the v4 header, check `SOC_TOUCH_SENSOR_SUPPORTED` and use `SOC_TOUCH_MIN_CHAN_ID`, `SOC_TOUCH_MAX_CHAN_ID`, and `touch_sensor_channel_io_map[]` to list valid pins in the existing Touch group. Read the map without initializing the touch driver. On ESP32-S3, verify the group lists GPIO 1–14. [Arduino v4 GPIO source](https://raw.githubusercontent.com/espressif/arduino-esp32/4.0.0/cores/esp32/esp32-hal-gpio.c) [IDF touch map](https://github.com/espressif/esp-idf/blob/v6.1.1/components/esp_hal_touch_sens/include/hal/touch_sensor_periph.h)
+- [ ] **Show Wake-capable badges.** Use `GPIO_IS_HP_PERIPH_PD_WAKEUP_VALID_IO(pin)` where available to list pins that can wake the chip when the peripheral power domain is down. Use the existing pin-function format so the hosted viewer can display the badge. On ESP32-S3, verify GPIO 0–21 are marked wake-capable. [ESP32-S3 GPIO capabilities](https://github.com/espressif/esp-idf/blob/v6.1.1/components/soc/esp32s3/include/soc/soc_caps.h#L188-L192) [Hosted viewer](https://raw.githubusercontent.com/thelastoutpostworkshop/microcontroller_devkit/main/gpio_viewer_1_5/GPIOViewerVue.js)
+
+## ESP32-S31 ADC status
+
+- [ ] **Explain why ADC sampling is unavailable.** Use `CONFIG_IDF_TARGET_ESP32S31` to add comparator ADC status to `/espinfo`. Add an optional row in the hosted viewer and verify it appears on ESP32-S31. If live ADC sampling is added later, use signed, calibrated millivolts from `analogReadMilliVolts()`. [Espressif ADC migration notes](https://docs.espressif.com/projects/arduino-esp32/en/latest/migration_guides/3.x_to_4.0.html#adc)
+
+## Live peripheral ownership
+
+- [ ] **Detect and report Arduino-tracked pin ownership.** Use `perimanGetPinBusType()` for the I²C, SPI, and UART checks. The current `#ifdef ESP32_BUS_TYPE_*` checks omit enum values. Honor `setSkipPeripheralPins(false)`. Add an optional owner label to `gpio-state` events and update it when a driver claims or releases a pin, even if its level stays the same. Include v4 PARLIO TX/RX when a driver registers ownership. [Arduino peripheral manager](https://github.com/espressif/arduino-esp32/blob/4.0.0/cores/esp32/esp32-hal-periman.h)
+
+## Validation
+
+- [ ] Compile the development sketch with `Core_3` and `Core_4`. Compile the shipped example with `example` and `example_v4`.
+- [ ] On ESP32-S3, check `/pinfunctions` and the viewer’s Pin Details against the expected Touch and Wake-capable GPIO lists.
+- [ ] Verify the ESP32-S31 ADC status and check that the viewer accepts responses from firmware that predates the new fields.
+- [ ] Exercise I²C, SPI, and UART ownership changes and verify that the skip setting and live labels follow the current owner.
