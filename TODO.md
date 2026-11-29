@@ -15,7 +15,6 @@ Keep v4-specific code in `src/detail/gpio_viewer_core_v4.h`. Use v4-only compile
 For v4-only changes, compile the development sketch with `Core_4` and the shipped example with `example_v4`. Use `Core_3` and `example` for changes that affect the v3 build.
 
 - [ ] Verify the ESP32-S31 ADC diagnostic on hardware after the `/espinfo` field and web app row are implemented.
-- [ ] On JC4827W543, verify that unmounting with `SD_MMC.end()` and refreshing the recorded status removes the SD/MMC fields from `/espinfo`.
 - [ ] Verify `last_wake_sources` after a timer or GPIO wake on hardware.
 - [ ] Exercise I²C, SPI, and UART ownership changes and verify that the skip setting and live labels follow the current owner.
 - [ ] Verify the new diagnostics and Pin Assignments in the device-hosted viewer after the updated bundle is published. The device's current hosted bundle reports v2.3.5.
