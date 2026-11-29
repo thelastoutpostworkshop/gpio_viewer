@@ -7,6 +7,7 @@
 #include <WString.h>
 #include "esp_app_desc.h"
 #include "esp_netif.h"
+#include "esp_sleep.h"
 #include "esp_wifi.h"
 #include "esp32-hal-bt.h"
 #include "esp32-hal-periman.h"
@@ -114,6 +115,58 @@ namespace gpio_viewer_detail
             info.channel = accessPoint.primary;
         }
         return info;
+    }
+
+    inline String lastWakeSourcesJson(uint32_t causes)
+    {
+        // Undefined and All are sentinel values rather than wake sources.
+        static constexpr struct
+        {
+            esp_sleep_source_t source;
+            const char *label;
+        } wakeSources[] = {
+            {ESP_SLEEP_WAKEUP_TIMER, "Timer"},
+            {ESP_SLEEP_WAKEUP_GPIO, "GPIO"},
+            {ESP_SLEEP_WAKEUP_EXT0, "EXT0"},
+            {ESP_SLEEP_WAKEUP_EXT1, "EXT1"},
+            {ESP_SLEEP_WAKEUP_TOUCHPAD, "Touch"},
+            {ESP_SLEEP_WAKEUP_ULP, "ULP"},
+            {ESP_SLEEP_WAKEUP_UART0, "UART0"},
+            {ESP_SLEEP_WAKEUP_UART1, "UART1"},
+#if (SOC_UART_HP_NUM > 2) && !SOC_PM_RTC_NOT_SUPPORT_UART2_WAKEUP
+            {ESP_SLEEP_WAKEUP_UART2, "UART2"},
+#endif
+#if SOC_UART_HP_NUM > 3
+            {ESP_SLEEP_WAKEUP_UART3, "UART3"},
+#endif
+#if SOC_UART_HP_NUM > 4
+            {ESP_SLEEP_WAKEUP_UART4, "UART4"},
+#endif
+            {ESP_SLEEP_WAKEUP_WIFI, "Wi-Fi"},
+            {ESP_SLEEP_WAKEUP_COCPU, "Coprocessor interrupt"},
+            {ESP_SLEEP_WAKEUP_COCPU_TRAP_TRIG, "Coprocessor trap"},
+            {ESP_SLEEP_WAKEUP_BT, "Bluetooth"},
+            {ESP_SLEEP_WAKEUP_VAD, "Voice activity"},
+            {ESP_SLEEP_WAKEUP_VBAT_UNDER_VOLT, "Low battery voltage"},
+            {ESP_SLEEP_WAKEUP_USB, "USB"},
+        };
+
+        String json;
+        for (const auto &wake : wakeSources)
+        {
+            if ((causes & (uint32_t{1} << wake.source)) == 0)
+            {
+                continue;
+            }
+            json += json.isEmpty() ? "[\"" : ",\"";
+            json += wake.label;
+            json += '"';
+        }
+        if (!json.isEmpty())
+        {
+            json += ']';
+        }
+        return json;
     }
 
 #if SOC_SDMMC_HOST_SUPPORTED

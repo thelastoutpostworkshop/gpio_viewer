@@ -539,6 +539,11 @@ private:
             appendRawField("sdmmc_uhs1", storage.uhs1 ? "true" : "false");
         }
 #endif
+        const String lastWakeSources = gpio_viewer_detail::lastWakeSourcesJson(esp_sleep_get_wakeup_causes());
+        if (!lastWakeSources.isEmpty())
+        {
+            appendRawField("last_wake_sources", lastWakeSources);
+        }
 #endif
         appendField("reset_reason_code", String(static_cast<int>(resetReason)), false);
         appendField("reset_reason", String(resetReasonText), true);
