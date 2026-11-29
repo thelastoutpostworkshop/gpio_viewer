@@ -29,15 +29,23 @@ Send these diagnostics as optional `/espinfo` fields. Render each row when its d
 
 ## Validation
 
-- [ ] For v4-only changes, compile the development sketch with `Core_4` and the shipped example with `example_v4`. Use `Core_3` and `example` for changes that affect the v3 build.
+For v4-only changes, compile the development sketch with `Core_4` and the shipped example with `example_v4`. Use `Core_3` and `example` for changes that affect the v3 build.
+
+- [x] Rebuilt the current `Core_4` development sketch and shipped `example_v4` for ESP32-S3. The connected board's sketch checksum matched the compiled `Core_4` binary. The isolated ESP32-S31 v4 example also compiled.
 - [x] Confirmed live Touch detection on ESP32-S3. Verified GPIO 1–14 in the linked v4 firmware’s touch map.
-- [ ] On ESP32-S3, check `/pinfunctions` and the viewer’s Pin Details for Wake-capable badges on GPIO 0–21.
-- [ ] Verify the ESP32-S31 ADC status and check that the viewer accepts responses from firmware that predates the new fields.
-- [ ] Verify the optional ESP32 Information rows on ESP32-S3 and check the layout with older firmware that omits those fields. Exercise wake reporting after a timer or GPIO wake and storage reporting with a mounted SD/MMC card.
-- [ ] On ESP32-S3, check Bluetooth Controller before starting BLE and after the sketch enables it.
+- [x] On ESP32-S3, verified that `/pinfunctions` lists Wake-capable GPIOs 0–21. Replayed the board response in Chromium and verified the badge in Pin Details for all 22 pins in both the local and hosted viewers.
+- [x] Verified that the local web app handles older `/espinfo` responses that omit the optional fields. The production build and the unit and browser suites passed.
+- [x] Replayed the connected ESP32-S3's `/espinfo` response in the local web app. Verified Bluetooth Controller, Image Flash Mode, and Network readings and confirmed that unavailable SD/MMC and wake rows were hidden.
+- [ ] Verify the ESP32-S31 ADC diagnostic on hardware after the `/espinfo` field and web app row are implemented.
+- [x] On ESP32-S3, verified that `/espinfo` reports Bluetooth Controller as Idle before the sketch starts BLE.
+- [ ] On ESP32-S3, start BLE in the sketch and verify that `/espinfo` reports BLE.
 - [x] On ESP32-S3, verified that `/espinfo` reports `QIO` and matches the uploaded v4 image descriptor.
 - [x] On ESP32-S3, verified live station readings in `/espinfo`. The MTU was 1500 bytes, RSSI was -59 dBm, and the primary channel was 8.
 - [x] On ESP32-S3, verified that the uploaded standard sketch omits SD/MMC fields from `/espinfo` when it has no recorded card status.
+- [ ] Verify the SD/MMC clock and mode on hardware after mounting and recording a card with `SD_MMC`, then verify that unmounting and clearing the recorded status removes the fields.
 - [x] On ESP32-S3, verified that `/espinfo` omits `last_wake_sources` after an ordinary power-on reset.
+- [ ] Verify `last_wake_sources` after a timer or GPIO wake on hardware.
 - [x] On ESP32-S3, verified live `/events` ownership snapshots for GPIO, LEDC, one-shot ADC, and UART, alongside `gpio-state` updates.
+- [x] Verified that the local web app shows a captured live ownership snapshot and that browser tests cover assignment updates and clears.
 - [ ] Exercise I²C, SPI, and UART ownership changes and verify that the skip setting and live labels follow the current owner.
+- [ ] Verify the new diagnostics and Pin Assignments in the device-hosted viewer after the updated bundle is published. The device's current hosted bundle reports v2.3.5.
