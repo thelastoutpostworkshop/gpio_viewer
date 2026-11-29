@@ -1,5 +1,20 @@
 #ifndef _GPIOVIEWER_
 #define _GPIOVIEWER_
+
+#include <esp_arduino_version.h>
+
+#if ESP_ARDUINO_VERSION_MAJOR < 3
+#error "GPIOViewer requires Arduino ESP32 core version 3 or newer"
+#else
+
+#define GPIOVIEWER_ESP32CORE_VERSION_3
+
+#if ESP_ARDUINO_VERSION_MAJOR == 3
+#include "detail/gpio_viewer_core_v3.h"
+#else
+#include "detail/gpio_viewer_core_v4.h"
+#endif
+
 #ifndef WiFi_h
 #include <WiFi.h>
 #endif
@@ -18,7 +33,6 @@
 #ifndef INC_TASK_H
 #include <freertos/task.h>
 #endif
-#endif
 #include <esp_partition.h>
 
 const char *release = "1.7.1";
@@ -28,12 +42,6 @@ String mdnsHostname = "gpioviewer";
 
 // Web application assets
 const String baseURL = "https://thelastoutpostworkshop.github.io/microcontroller_devkit/gpio_viewer_1_5/";
-
-#if defined(ESP_ARDUINO_VERSION_MAJOR) && ESP_ARDUINO_VERSION_MAJOR >= 3
-#define GPIOVIEWER_ESP32CORE_VERSION_3
-#else
-#error "GPIOViewer requires Arduino ESP32 core version 3 or newer"
-#endif
 
 #include "esp32-hal-periman.h"
 #include "soc/soc_caps.h"
@@ -55,11 +63,6 @@ String arduinoCoreVersion = "";
 #define maxGPIOPins 49
 #endif
 
-// ESP32-S31 uses a comparator ADC instead of the 12-bit analogRead() API.
-#if SOC_ADC_SUPPORTED && !defined(CONFIG_IDF_TARGET_ESP32S31)
-#define GPIOVIEWER_SUPPORTS_ADC
-#endif
-
 #define sentIntervalIfNoActivity 1000L // If no activity for this interval, resend to show connection activity
 
 // Global variables to capture PMW pins
@@ -73,7 +76,6 @@ uint8_t ledcChannelResolutionCount = 0;
 uint8_t pinmode[maxGPIOPins][2];
 uint8_t pinModeCount = 0;
 
-#ifdef GPIOVIEWER_ESP32CORE_VERSION_3
 // Macro to trap values pass to ledcAttach functions since there is no ESP32 API
 #define ledcAttach(pin, freq, resolution)                                                                                                              \
     (ledcChannelPinCount < maxChannels ? ledcChannelPin[ledcChannelPinCount][0] = (pin), ledcChannelPin[ledcChannelPinCount++][1] = (resolution) : 0), \
@@ -82,17 +84,6 @@ uint8_t pinModeCount = 0;
     (ledcChannelPinCount < maxChannels ? ledcChannelPin[ledcChannelPinCount][0] = (pin), ledcChannelPin[ledcChannelPinCount++][1] = (resolution) : 0), \
         ledcAttachChannel((pin), (freq), (resolution), (channel))
 #define IS_VERSION_3_OR_HIGHER true
-#else
-// Macro to trap values pass to ledcAttachPin since there is no ESP32 API
-#define ledcAttachPin(pin, channel)                                                                                                                 \
-    (ledcChannelPinCount < maxChannels ? ledcChannelPin[ledcChannelPinCount][0] = (pin), ledcChannelPin[ledcChannelPinCount++][1] = (channel) : 0), \
-        ledcAttachPin((pin), (channel))
-
-// Macro to trap values pass to ledcSetup since there is no ESP32 API
-#define ledcSetup(channel, freq, resolution)                                                                                                                                                  \
-    (ledcChannelResolutionCount < maxChannels ? ledcChannelResolution[ledcChannelResolutionCount][0] = (channel), ledcChannelResolution[ledcChannelResolutionCount++][1] = (resolution) : 0), \
-        ledcSetup((channel), (freq), (resolution))
-#endif
 
 // Macro to trap values pass to pinMode since there is no ESP32 API
 #define pinMode(pin, mode)                                                                                    \
@@ -175,10 +166,8 @@ public:
 #ifdef GPIOVIEWER_SUPPORTS_ADC
         readADCPinsConfiguration();
 #endif
-#if defined(SOC_TOUCH_SENSOR_NUM) && defined(GPIOVIEWER_ESP32CORE_VERSION_3)
-#if SOC_TOUCH_SENSOR_NUM > 0
+#if defined(SOC_TOUCH_SENSOR_NUM) && SOC_TOUCH_SENSOR_NUM > 0
         readTouchPinsConfiguration();
-#endif
 #endif
 
         if (checkWifiStatus())
@@ -763,27 +752,10 @@ private:
         }
     }
 
-    int getLedcChannelForPin(int pin)
-    {
-        for (int i = 0; i < ledcChannelPinCount; i++)
-        {
-            if (ledcChannelPin[i][0] == pin)
-            {
-                return ledcChannelPin[i][1];
-            }
-        }
-        return -1; // Pin not found, return -1 to indicate no channel is associated
-    }
-
-#ifdef GPIOVIEWER_ESP32CORE_VERSION_3
     int mapLedcReadTo8Bit(uint32_t duty, uint8_t resolution)
     {
-        // Core 4 uses 2^resolution for full duty. Core 3 accepts one less,
-        // but the hardware can still report 2^resolution at full duty.
-        uint32_t maxDutyCycle = 1UL << resolution;
-#if ESP_ARDUINO_VERSION_MAJOR < 4
-        --maxDutyCycle;
-#endif
+        const uint32_t maxDutyCycle = gpio_viewer_detail::maxLedcDuty(resolution);
+        // The hardware can report a duty above the core's accepted maximum.
         return duty >= maxDutyCycle ? 255 : map(duty, 0, maxDutyCycle, 0, 255);
     }
     bool isPinPMW(int gpioNum)
@@ -1028,53 +1000,6 @@ private:
         }
         return 0;
     }
-#else
-    int mapLedcReadTo8Bit(int gpioNum, int channel, uint32_t *originalValue)
-    {
-        uint8_t resolution;
-        resolution = channels_resolution[channel];
-        if (resolution > 0)
-        {
-            uint32_t maxDutyCycle = (1 << channels_resolution[channel]) - 1;
-            // Serial.printf("channel=%d,maxDutyCycle=%ld, channel resolution=%d\n", channel, maxDutyCycle, channels_resolution[channel]);
-            *originalValue = ledcRead(channel);
-            // Serial.printf("originalValue = %ld\n", *originalValue);
-            return map(*originalValue, 0, maxDutyCycle, 0, 255);
-        }
-        return 0;
-    }
-    int readGPIO(int gpioNum, uint32_t *originalValue, pinTypes *pintype)
-    {
-        int channel = getLedcChannelForPin(gpioNum);
-        int value;
-        if (channel != -1)
-        {
-            // This is a PWM Pin
-            value = mapLedcReadTo8Bit(gpioNum, channel, originalValue);
-            *pintype = PWMPin;
-            return value;
-        }
-        uint8_t analogChannel = analogGetChannel(gpioNum);
-        if (analogChannel != 0 && analogChannel != 255)
-        {
-            value = mapLedcReadTo8Bit(gpioNum, analogChannel, originalValue);
-            *pintype = analogPin;
-            return value;
-        }
-        else
-        {
-            // This is a digital pin
-            *pintype = digitalPin;
-            value = digitalRead(gpioNum);
-            *originalValue = value;
-            if (value == 1)
-            {
-                return 256;
-            }
-            return 0;
-        }
-    }
-#endif
 
     void sendGPIOStates(const String &states)
     {
@@ -1145,3 +1070,6 @@ private:
     }
 #endif
 };
+
+#endif // ESP_ARDUINO_VERSION_MAJOR < 3
+#endif // _GPIOVIEWER_

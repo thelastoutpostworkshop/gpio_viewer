@@ -149,19 +149,10 @@ void test_loop_debug() {
 #endif
 
 #if defined(TEST_ESP32) || defined(TEST_ESP32_S3)
-uint32_t getMaxLedcDuty(int resolution)
-{
-#if ESP_ARDUINO_VERSION_MAJOR >= 4
-  return 1UL << resolution;
-#else
-  return (1UL << resolution) - 1;
-#endif
-}
-
 void slowPWMPin(void *pvParameters)
 {
   const int slowResolution = 8;
-  const uint32_t maxDuty = getMaxLedcDuty(slowResolution);
+  const uint32_t maxDuty = gpio_viewer_detail::maxLedcDuty(slowResolution);
   uint32_t level = 0;
   ledcAttach(SLOW_PWM_PIN, 5000, slowResolution);
 
@@ -176,7 +167,7 @@ void slowPWMPin(void *pvParameters)
 void TestPWMPin(void *pvParameters)
 {
   // Setup
-  const uint32_t maxDuty = getMaxLedcDuty(resolution);
+  const uint32_t maxDuty = gpio_viewer_detail::maxLedcDuty(resolution);
   const uint32_t dutyStep = maxDuty / testPWMPinsCount;
   for (int i = 0; i < testPWMPinsCount; i++)
   {
