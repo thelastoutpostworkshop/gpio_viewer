@@ -499,6 +499,19 @@ private:
         {
             appendField("bluetooth_controller", bluetoothController, true);
         }
+        const auto network = gpio_viewer_detail::readStationNetworkInfo(WiFi.STA.netif());
+        if (network.mtu > 0)
+        {
+            appendField("network_mtu", String(network.mtu), false);
+        }
+        if (network.hasApInfo)
+        {
+            appendField("wifi_rssi", String(network.rssi), false);
+        }
+        if (network.channel > 0)
+        {
+            appendField("wifi_channel", String(network.channel), false);
+        }
 #endif
         appendField("reset_reason_code", String(static_cast<int>(resetReason)), false);
         appendField("reset_reason", String(resetReasonText), true);

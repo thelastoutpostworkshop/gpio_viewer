@@ -6,6 +6,8 @@
 #include <driver/gpio.h>
 #include <WString.h>
 #include "esp_app_desc.h"
+#include "esp_netif.h"
+#include "esp_wifi.h"
 #include "esp32-hal-bt.h"
 #include "esp32-hal-periman.h"
 #include "sdkconfig.h"
@@ -81,6 +83,37 @@ namespace gpio_viewer_detail
 #else
         return nullptr;
 #endif
+    }
+
+    struct StationNetworkInfo
+    {
+        uint16_t mtu = 0;
+        int rssi = 0;
+        uint8_t channel = 0;
+        bool hasApInfo = false;
+    };
+
+    inline StationNetworkInfo readStationNetworkInfo(esp_netif_t *station)
+    {
+        StationNetworkInfo info;
+        if (station == nullptr || !esp_netif_is_netif_up(station))
+        {
+            return info;
+        }
+
+        if (esp_netif_get_mtu(station, &info.mtu) != ESP_OK)
+        {
+            info.mtu = 0;
+        }
+
+        wifi_ap_record_t accessPoint{};
+        if (esp_wifi_sta_get_ap_info(&accessPoint) == ESP_OK)
+        {
+            info.hasApInfo = true;
+            info.rssi = accessPoint.rssi;
+            info.channel = accessPoint.primary;
+        }
+        return info;
     }
 
     inline peripheral_bus_type_t readPinOwner(int pin)
