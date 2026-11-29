@@ -32,7 +32,5 @@ profiles:
       bits: "8"
       parity: none
       stop_bits: one
-    notes: Testing new dependencies
-    build_properties:
-      - For Espressif Arduino 4.x builds
+    notes: Testing new dependencies for Espressif Arduino 4.x
 default_profile: Core_3
