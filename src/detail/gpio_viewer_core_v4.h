@@ -5,6 +5,7 @@
 #include <stdint.h>
 #include <driver/gpio.h>
 #include <WString.h>
+#include "esp32-hal-bt.h"
 #include "esp32-hal-periman.h"
 #include "sdkconfig.h"
 #include "soc/soc_caps.h"
@@ -30,6 +31,35 @@ namespace gpio_viewer_detail
     constexpr uint32_t maxLedcDuty(uint8_t resolution)
     {
         return 1UL << resolution;
+    }
+
+    inline const char *bluetoothControllerStatus()
+    {
+#if SOC_BT_SUPPORTED && CONFIG_BT_CONTROLLER_ENABLED && __has_include("esp_bt.h") && \
+    (defined(CONFIG_BLUEDROID_ENABLED) || defined(CONFIG_NIMBLE_ENABLED))
+        switch (btGetMode())
+        {
+        case BT_MODE_BLE:
+            return "BLE";
+        case BT_MODE_CLASSIC_BT:
+            return "Classic";
+        case BT_MODE_BTDM:
+            return "Dual mode";
+        default:
+            if (!btStarted())
+            {
+                return "Idle";
+            }
+#if SOC_BLE_SUPPORTED && !SOC_BT_CLASSIC_SUPPORTED
+            // NimBLE can start the controller without recording its mode in the HAL.
+            return "BLE";
+#else
+            return "Mode unavailable";
+#endif
+        }
+#else
+        return nullptr;
+#endif
     }
 
     inline peripheral_bus_type_t readPinOwner(int pin)

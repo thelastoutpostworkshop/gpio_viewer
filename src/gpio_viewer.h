@@ -488,6 +488,12 @@ private:
             appendField("sketch_md5", sketchMD5, true);
         }
         appendRawField("chip_features", chipFeatures);
+#if ESP_ARDUINO_VERSION_MAJOR >= 4
+        if (const char *bluetoothController = gpio_viewer_detail::bluetoothControllerStatus())
+        {
+            appendField("bluetooth_controller", bluetoothController, true);
+        }
+#endif
         appendField("reset_reason_code", String(static_cast<int>(resetReason)), false);
         appendField("reset_reason", String(resetReasonText), true);
         if (!isnan(temperatureC))
