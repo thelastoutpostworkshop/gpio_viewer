@@ -5,6 +5,7 @@
 #include <stdint.h>
 #include <driver/gpio.h>
 #include <WString.h>
+#include "esp_app_desc.h"
 #include "esp32-hal-bt.h"
 #include "esp32-hal-periman.h"
 #include "sdkconfig.h"
@@ -31,6 +32,26 @@ namespace gpio_viewer_detail
     constexpr uint32_t maxLedcDuty(uint8_t resolution)
     {
         return 1UL << resolution;
+    }
+
+    inline const char *imageFlashMode()
+    {
+        // The descriptor uses ESP-IDF's CONFIG_ESPTOOLPY_FLASHMODE_VAL encoding.
+        switch (esp_app_get_description()->spi_flash_mode)
+        {
+        case 1:
+            return "QIO";
+        case 2:
+            return "QOUT";
+        case 3:
+            return "DIO";
+        case 4:
+            return "DOUT";
+        case 5:
+            return "OPI";
+        default:
+            return nullptr;
+        }
     }
 
     inline const char *bluetoothControllerStatus()

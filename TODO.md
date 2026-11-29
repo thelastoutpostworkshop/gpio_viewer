@@ -17,8 +17,8 @@ Send these diagnostics as optional `/espinfo` fields. Render each row when its d
 
 - [x] **Bluetooth controller status.** On supported v4 targets, `/espinfo` includes `bluetooth_controller` using `btStarted()` and `btGetMode()`. The status is Idle, BLE, Classic, Dual mode, or Mode unavailable. An active controller on a BLE-only chip reports BLE even when the HAL has no recorded mode. [Arduino Bluetooth source](https://github.com/espressif/arduino-esp32/blob/4.0.0/cores/esp32/esp32-hal-bt.c#L500-L510)
   - [x] **Web app update.** Show Bluetooth Controller alongside Chip Features in Device Profile when the firmware reports a status.
-- [ ] **Image flash mode.** Read `esp_app_get_description()->spi_flash_mode` on v4 and report a recognized mode such as QIO or OPI. ESP-IDF uses this field in OTA compatibility checks. [Image descriptor](https://github.com/espressif/esp-idf/blob/v6.1.1/components/esp_app_format/esp_app_desc.c#L54-L58) [OTA compatibility check](https://github.com/espressif/esp-idf/blob/v6.1.1/components/app_update/esp_ota_ops.c#L1067-L1081)
-  - [ ] **Web app update.** Add an Image Flash Mode row to Flash & Sketch and explain its relevance to OTA updates.
+- [x] **Image flash mode.** On v4, `/espinfo` includes `image_flash_mode` when `esp_app_get_description()->spi_flash_mode` contains a recognized mode. ESP-IDF uses this field in OTA compatibility checks. [Image descriptor](https://github.com/espressif/esp-idf/blob/v6.1.1/components/esp_app_format/esp_app_desc.c#L54-L58) [OTA compatibility check](https://github.com/espressif/esp-idf/blob/v6.1.1/components/app_update/esp_ota_ops.c#L1067-L1081)
+  - [x] **Web app update.** Show Image Flash Mode in Flash & Sketch when the firmware reports it, with a hint about OTA compatibility.
 - [ ] **Network interface MTU.** Use `esp_netif_get_mtu()` on v4 to read the active interface's MTU. Report the Wi-Fi RSSI and channel from the existing Wi-Fi APIs. [ESP-NETIF API](https://docs.espressif.com/projects/esp-idf/en/v6.1.1/esp32s3/api-reference/network/esp_netif_programming.html)
   - [ ] **Web app update.** Add an optional Network section with interface MTU in bytes, Wi-Fi signal strength in dBm, and channel.
 - [ ] **SD/MMC bus status.** For a card already mounted by the sketch using `SD_MMC`, read `cardClockKHz()`, `cardIsDDR()`, and `cardIsUHS1()` to report the negotiated clock and mode. [Arduino SD_MMC source](https://github.com/espressif/arduino-esp32/blob/4.0.0/libraries/SD_MMC/src/SD_MMC.cpp)
@@ -35,5 +35,6 @@ Send these diagnostics as optional `/espinfo` fields. Render each row when its d
 - [ ] Verify the ESP32-S31 ADC status and check that the viewer accepts responses from firmware that predates the new fields.
 - [ ] Verify the optional ESP32 Information rows on ESP32-S3 and check the layout with older firmware that omits those fields. Exercise wake reporting after a timer or GPIO wake and storage reporting with a mounted SD/MMC card.
 - [ ] On ESP32-S3, check Bluetooth Controller before starting BLE and after the sketch enables it.
+- [x] On ESP32-S3, verified that `/espinfo` reports `QIO` and matches the uploaded v4 image descriptor.
 - [x] On ESP32-S3, verified live `/events` ownership snapshots for GPIO, LEDC, one-shot ADC, and UART, alongside `gpio-state` updates.
 - [ ] Exercise I²C, SPI, and UART ownership changes and verify that the skip setting and live labels follow the current owner.

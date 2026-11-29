@@ -463,6 +463,12 @@ private:
         appendField("cycle_count", String(static_cast<unsigned long long>(ESP.getCycleCount())), false);
         appendField("mac", String(ESP.getEfuseMac()), true);
         appendField("flash_mode", String(flashModeText), true);
+#if ESP_ARDUINO_VERSION_MAJOR >= 4
+        if (const char *imageFlashModeText = gpio_viewer_detail::imageFlashMode())
+        {
+            appendField("image_flash_mode", imageFlashModeText, true);
+        }
+#endif
         appendField("flash_chip_size", String(ESP.getFlashChipSize()), false);
         appendField("flash_chip_speed", String(ESP.getFlashChipSpeed()), false);
         appendField("heap_size", String(ESP.getHeapSize()), false);
