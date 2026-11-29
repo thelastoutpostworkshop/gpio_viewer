@@ -4,21 +4,28 @@ Start with Touch and Wake-capable badges. The hosted viewer renders pin badges f
 
 Keep v4-specific code in `src/detail/gpio_viewer_core_v4.h`. Use v4-only compile-time branches when the shared header needs to call that code.
 
-## ESP32-S3 pin badges
-
-- [x] **Restore Touch badges on core v4.** Arduino 4.0.0 still checks `SOC_TOUCH_SENSOR_NUM`, which its ESP-IDF SDK dropped. The v4 header uses `SOC_TOUCH_SENSOR_SUPPORTED`, `SOC_TOUCH_MIN_CHAN_ID`, `SOC_TOUCH_MAX_CHAN_ID`, and `touch_sensor_channel_io_map[]` to list valid pins in the Touch group. It reads the map without initializing the touch driver. [Arduino v4 GPIO source](https://raw.githubusercontent.com/espressif/arduino-esp32/4.0.0/cores/esp32/esp32-hal-gpio.c) [IDF touch map](https://github.com/espressif/esp-idf/blob/v6.1.1/components/esp_hal_touch_sens/include/hal/touch_sensor_periph.h)
-- [x] **Show Wake-capable badges.** The v4 `Wake-capable` group uses `GPIO_IS_HP_PERIPH_PD_WAKEUP_VALID_IO(pin)` to list pins that can wake the chip when the peripheral power domain is down. It uses the existing pin-function format so the hosted viewer can display the badge. [ESP32-S3 GPIO capabilities](https://github.com/espressif/esp-idf/blob/v6.1.1/components/soc/esp32s3/include/soc/soc_caps.h#L188-L192) [Hosted viewer](https://raw.githubusercontent.com/thelastoutpostworkshop/microcontroller_devkit/main/gpio_viewer_1_5/GPIOViewerVue.js)
 
 ## ESP32-S31 ADC status
 
-- [ ] **Explain why ADC sampling is unavailable.** Use `CONFIG_IDF_TARGET_ESP32S31` to add comparator ADC status to `/espinfo`. If live ADC sampling is added later, use signed, calibrated millivolts from `analogReadMilliVolts()`. [Espressif ADC migration notes](https://docs.espressif.com/projects/arduino-esp32/en/latest/migration_guides/3.x_to_4.0.html#adc)
+- [ ] **Explain why ADC sampling is unavailable.** Use `CONFIG_IDF_TARGET_ESP32S31` to add comparator ADC status to `/espinfo`. The new `analogReadComparator()` provides raw comparator data. For a later live sampling feature, use signed, calibrated millivolts from `analogReadMilliVolts()`. [Espressif ADC migration notes](https://docs.espressif.com/projects/arduino-esp32/en/latest/migration_guides/3.x_to_4.0.html#adc)
   - [ ] **Web app update.** Add an ADC status row to ESP32 Information when `/espinfo` includes the new field. Verify it appears on ESP32-S31.
+  - [ ] **Web app follow-up for live sampling.** Display signed values with an explicit `mV` unit in the board view and plotter when the firmware sends S31 voltage samples.
 
-## Live peripheral ownership
+## ESP32 Information diagnostics
 
-- [x] **Detect and report Arduino-tracked pin ownership.** On v4, send full `pin-ownership` snapshots on `/events` so claims and releases are visible even when the signal level stays the same. Use the Arduino role names from `perimanGetPinBusType()` and `perimanGetTypeName()`, including PARLIO TX/RX when a driver registers them. Honor `setSkipPeripheralPins(false)` with read-only level sampling on peripheral pins. [Arduino peripheral manager](https://github.com/espressif/arduino-esp32/blob/4.0.0/cores/esp32/esp32-hal-periman.h)
-  - [x] **Web app update.** Show Current assignment in Pin Details and update or clear it when a `pin-ownership` snapshot arrives.
-  - [ ] Publish the updated web app bundle and verify the row from the board’s hosted viewer.
+Send these diagnostics as optional `/espinfo` fields. Render each row when its data is available.
+
+- [ ] **Bluetooth controller status.** On supported v4 targets, use `btStarted()` and `btGetMode()` to report whether the controller is idle or running in BLE, Classic, or dual mode. Use an unavailable mode when the controller is active and the mode cannot be determined. [Arduino Bluetooth source](https://github.com/espressif/arduino-esp32/blob/4.0.0/cores/esp32/esp32-hal-bt.c#L500-L510)
+  - [ ] **Web app update.** Add a Bluetooth Controller row to Device Profile alongside Chip Features.
+- [ ] **Image flash mode.** Read `esp_app_get_description()->spi_flash_mode` on v4 and report a recognized mode such as QIO or OPI. ESP-IDF uses this field in OTA compatibility checks. [Image descriptor](https://github.com/espressif/esp-idf/blob/v6.1.1/components/esp_app_format/esp_app_desc.c#L54-L58) [OTA compatibility check](https://github.com/espressif/esp-idf/blob/v6.1.1/components/app_update/esp_ota_ops.c#L1067-L1081)
+  - [ ] **Web app update.** Add an Image Flash Mode row to Flash & Sketch and explain its relevance to OTA updates.
+- [ ] **Network interface MTU.** Use `esp_netif_get_mtu()` on v4 to read the active interface's MTU. Report the Wi-Fi RSSI and channel from the existing Wi-Fi APIs. [ESP-NETIF API](https://docs.espressif.com/projects/esp-idf/en/v6.1.1/esp32s3/api-reference/network/esp_netif_programming.html)
+  - [ ] **Web app update.** Add an optional Network section with interface MTU in bytes, Wi-Fi signal strength in dBm, and channel.
+- [ ] **SD/MMC bus status.** For a card already mounted by the sketch using `SD_MMC`, read `cardClockKHz()`, `cardIsDDR()`, and `cardIsUHS1()` to report the negotiated clock and mode. [Arduino SD_MMC source](https://github.com/espressif/arduino-esp32/blob/4.0.0/libraries/SD_MMC/src/SD_MMC.cpp)
+  - [ ] **Web app update.** Add optional Storage rows for the SD/MMC bus clock and mode when the firmware reports a mounted card.
+- [ ] **Last wake sources.** Use `esp_sleep_get_wakeup_causes()` to report sources such as timer, GPIO, and touch after a wake. The API is available in both pinned SDKs. Keep the initial GPIOViewer reporting in the v4 path. [ESP-IDF 5.5.6 sleep API](https://github.com/espressif/esp-idf/blob/v5.5.6/components/esp_hw_support/include/esp_sleep.h) [ESP-IDF 6.1.1 sleep API](https://docs.espressif.com/projects/esp-idf/en/v6.1.1/esp32s3/api-reference/system/sleep_modes.html)
+  - [ ] **Web app update.** Add a Last Wake Sources row to Runtime & Timers alongside the existing reset diagnostics when the firmware reports a wake source.
+
 
 ## Validation
 
@@ -26,5 +33,6 @@ Keep v4-specific code in `src/detail/gpio_viewer_core_v4.h`. Use v4-only compile
 - [x] Confirmed live Touch detection on ESP32-S3. Verified GPIO 1–14 in the linked v4 firmware’s touch map.
 - [ ] On ESP32-S3, check `/pinfunctions` and the viewer’s Pin Details for Wake-capable badges on GPIO 0–21.
 - [ ] Verify the ESP32-S31 ADC status and check that the viewer accepts responses from firmware that predates the new fields.
+- [ ] Verify the optional ESP32 Information rows on ESP32-S3 and check the layout with older firmware that omits those fields. Exercise wake reporting after a timer or GPIO wake and storage reporting with a mounted SD/MMC card.
 - [x] On ESP32-S3, verified live `/events` ownership snapshots for GPIO, LEDC, one-shot ADC, and UART, alongside `gpio-state` updates.
 - [ ] Exercise I²C, SPI, and UART ownership changes and verify that the skip setting and live labels follow the current owner.
