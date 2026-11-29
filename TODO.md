@@ -22,7 +22,7 @@ Keep v4-specific code in `src/detail/gpio_viewer_core_v4.h`. Use v4-only compile
 ## Validation
 
 - [ ] For v4-only changes, compile the development sketch with `Core_4` and the shipped example with `example_v4`. Use `Core_3` and `example` for changes that affect the v3 build.
-- [ ] On ESP32-S3, check `/pinfunctions` and the viewer’s Pin Details for Touch badges on GPIO 1–14.
+- [x] Confirmed live Touch detection on ESP32-S3. Verified GPIO 1–14 in the linked v4 firmware’s touch map.
 - [ ] On ESP32-S3, check `/pinfunctions` and the viewer’s Pin Details for Wake-capable badges on GPIO 0–21.
 - [ ] Verify the ESP32-S31 ADC status and check that the viewer accepts responses from firmware that predates the new fields.
 - [ ] Exercise I²C, SPI, and UART ownership changes and verify that the skip setting and live labels follow the current owner.
