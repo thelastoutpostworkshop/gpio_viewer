@@ -1,6 +1,6 @@
 # Arduino-ESP32 v4 monitoring plan
 
-Start with the pin badges that the hosted viewer already displays. Send static pin capabilities through `/pinfunctions` and board-wide status through `/espinfo`.
+Start with Touch and Wake-capable badges. The hosted viewer renders pin badges from `/pinfunctions`. Send board-wide status through `/espinfo`.
 
 ## ESP32-S3 pin badges
 
@@ -9,11 +9,13 @@ Start with the pin badges that the hosted viewer already displays. Send static p
 
 ## ESP32-S31 ADC status
 
-- [ ] **Explain why ADC sampling is unavailable.** Use `CONFIG_IDF_TARGET_ESP32S31` to add comparator ADC status to `/espinfo`. Add an optional row in the hosted viewer and verify it appears on ESP32-S31. If live ADC sampling is added later, use signed, calibrated millivolts from `analogReadMilliVolts()`. [Espressif ADC migration notes](https://docs.espressif.com/projects/arduino-esp32/en/latest/migration_guides/3.x_to_4.0.html#adc)
+- [ ] **Explain why ADC sampling is unavailable.** Use `CONFIG_IDF_TARGET_ESP32S31` to add comparator ADC status to `/espinfo`. If live ADC sampling is added later, use signed, calibrated millivolts from `analogReadMilliVolts()`. [Espressif ADC migration notes](https://docs.espressif.com/projects/arduino-esp32/en/latest/migration_guides/3.x_to_4.0.html#adc)
+  - [ ] **Web app update.** Add an ADC status row to ESP32 Information when `/espinfo` includes the new field. Verify it appears on ESP32-S31.
 
 ## Live peripheral ownership
 
 - [ ] **Detect and report Arduino-tracked pin ownership.** Use `perimanGetPinBusType()` for the I²C, SPI, and UART checks. The current `#ifdef ESP32_BUS_TYPE_*` checks omit enum values. Honor `setSkipPeripheralPins(false)`. Add an optional owner label to `gpio-state` events and update it when a driver claims or releases a pin, even if its level stays the same. Include v4 PARLIO TX/RX when a driver registers ownership. [Arduino peripheral manager](https://github.com/espressif/arduino-esp32/blob/4.0.0/cores/esp32/esp32-hal-periman.h)
+  - [ ] **Web app update.** Show the owner label in Pin Details. Update or clear it as `gpio-state` events report that a driver claimed or released the pin.
 
 ## Validation
 
