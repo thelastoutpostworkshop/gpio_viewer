@@ -185,7 +185,13 @@ public:
             // Initialize and set up the AsyncEventSource
             events = new AsyncEventSource("/events");
             events->onConnect([this](AsyncEventSourceClient *client)
-                              { this->resetStatePins(); });
+                              {
+                                  this->resetStatePins();
+#if ESP_ARDUINO_VERSION_MAJOR >= 4
+                                  const auto owners = gpio_viewer_detail::readPinOwners<maxGPIOPins>();
+                                  client->send(gpio_viewer_detail::pinOwnersJson(owners).c_str(), "pin-ownership", millis());
+#endif
+                              });
 
             server->addHandler(events);
 
@@ -257,7 +263,13 @@ private:
     uint8_t ADCPinsCount = 0;
     uint8_t TouchPins[maxGPIOPins];
     uint8_t TouchPinsCount = 0;
+#if ESP_ARDUINO_VERSION_MAJOR >= 4
+    std::atomic<bool> skipPeripheralPins{true};
+    std::array<peripheral_bus_type_t, maxGPIOPins> lastPinOwners{};
+    unsigned long lastPinOwnershipSent = 0;
+#else
     bool skipPeripheralPins = true;
+#endif
     String freeRAM = formatBytes(ESP.getFreeSketchSpace());
 
     // #ifdef GPIOVIEWER_ESP32CORE_VERSION_3
@@ -726,6 +738,27 @@ private:
         return false;
     }
 
+#if ESP_ARDUINO_VERSION_MAJOR >= 4
+    bool checkPinOwnership()
+    {
+        const auto owners = gpio_viewer_detail::readPinOwners<maxGPIOPins>();
+        const auto now = millis();
+        // Refresh periodically so clients also recover from a missed event.
+        if (owners == lastPinOwners && now - lastPinOwnershipSent < 5000UL)
+        {
+            return false;
+        }
+        if (events->count() == 0)
+        {
+            return false;
+        }
+        events->send(gpio_viewer_detail::pinOwnersJson(owners).c_str(), "pin-ownership", now);
+        lastPinOwners = owners;
+        lastPinOwnershipSent = now;
+        return true;
+    }
+#endif
+
     // Monitor Task
     void monitorTask()
     {
@@ -733,6 +766,9 @@ private:
         {
             bool changes = false;
             changes = checkGPIOValues();
+#if ESP_ARDUINO_VERSION_MAJOR >= 4
+            changes |= checkPinOwnership();
+#endif
             changes |= checkFreeHeap();
             changes |= checkFreePSRAM();
 
@@ -783,6 +819,7 @@ private:
         return false;
     }
 
+#if ESP_ARDUINO_VERSION_MAJOR == 3
     bool isPinOnPeripheralBus(int gpioNum)
     {
         // Skip pins owned by active peripherals to avoid interfering reads.
@@ -884,6 +921,7 @@ private:
 #endif
         return false;
     }
+#endif
 #ifdef GPIOVIEWER_SUPPORTS_ADC
     void
     readADCPinsConfiguration(void)
@@ -964,7 +1002,20 @@ private:
 
     int readGPIO(int gpioNum, uint32_t *originalValue, pinTypes *pintype)
     {
+#if ESP_ARDUINO_VERSION_MAJOR >= 4
+        const auto owner = gpio_viewer_detail::readPinOwner(gpioNum);
+        if (gpio_viewer_detail::skipPinSampling(owner, skipPeripheralPins))
+        {
+            *pintype = digitalPin;
+            *originalValue = 0;
+            return 0;
+        }
+        const auto *bus = owner == ESP32_BUS_TYPE_LEDC
+                              ? static_cast<const ledc_channel_handle_t *>(perimanGetPinBus(gpioNum, ESP32_BUS_TYPE_LEDC))
+                              : nullptr;
+#else
         const auto *bus = static_cast<const ledc_channel_handle_t *>(perimanGetPinBus(gpioNum, ESP32_BUS_TYPE_LEDC));
+#endif
         if (bus != nullptr)
         {
             const uint8_t resolution = bus->channel_resolution;
@@ -974,15 +1025,22 @@ private:
             return mapLedcReadTo8Bit(*originalValue, resolution);
         }
 
+#if ESP_ARDUINO_VERSION_MAJOR == 3
         if (skipPeripheralPins && isPinOnPeripheralBus(gpioNum))
         {
             *pintype = digitalPin;
             *originalValue = 0;
             return 0;
         }
+#endif
 
 #ifdef GPIOVIEWER_SUPPORTS_ADC
+#if ESP_ARDUINO_VERSION_MAJOR >= 4
+        // analogRead() can claim the pin and detach the current driver.
+        uint32_t analog_value = gpio_viewer_detail::canReadAdc(owner) ? readADCPin(gpioNum) : 0;
+#else
         uint32_t analog_value = readADCPin(gpioNum);
+#endif
         if (analog_value != 0)
         {
             *originalValue = analog_value;
@@ -994,7 +1052,12 @@ private:
 
         // Assume this is a digital pin
         *pintype = digitalPin;
+#if ESP_ARDUINO_VERSION_MAJOR >= 4
+        // The sampling loop uses physical pins and reads the level without changing pin ownership.
+        int value = gpio_get_level(static_cast<gpio_num_t>(gpioNum));
+#else
         int value = digitalRead(gpioNum);
+#endif
         *originalValue = value;
         if (value == 1)
         {

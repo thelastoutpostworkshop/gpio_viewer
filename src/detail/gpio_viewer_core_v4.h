@@ -1,6 +1,11 @@
 #pragma once
 
+#include <array>
+#include <atomic>
 #include <stdint.h>
+#include <driver/gpio.h>
+#include <WString.h>
+#include "esp32-hal-periman.h"
 #include "sdkconfig.h"
 #include "soc/soc_caps.h"
 
@@ -10,8 +15,6 @@
 #endif
 
 #ifndef NO_PIN_FUNCTIONS
-#include <driver/gpio.h>
-
 #if SOC_TOUCH_SENSOR_SUPPORTED
 #include "hal/touch_sensor_periph.h"
 #define GPIOVIEWER_V4_SUPPORTS_TOUCH
@@ -27,6 +30,64 @@ namespace gpio_viewer_detail
     constexpr uint32_t maxLedcDuty(uint8_t resolution)
     {
         return 1UL << resolution;
+    }
+
+    inline peripheral_bus_type_t readPinOwner(int pin)
+    {
+        return perimanPinIsValid(pin) ? perimanGetPinBusType(pin) : ESP32_BUS_TYPE_MAX;
+    }
+
+    constexpr bool canReadAdc(peripheral_bus_type_t owner)
+    {
+#ifdef GPIOVIEWER_SUPPORTS_ADC
+        return owner == ESP32_BUS_TYPE_INIT || owner == ESP32_BUS_TYPE_ADC_ONESHOT;
+#else
+        return false;
+#endif
+    }
+
+    constexpr bool skipPinSampling(peripheral_bus_type_t owner, bool skipPeripheralPins)
+    {
+        if (owner == ESP32_BUS_TYPE_MAX)
+        {
+            return true;
+        }
+        return skipPeripheralPins && owner != ESP32_BUS_TYPE_INIT && owner != ESP32_BUS_TYPE_GPIO &&
+               owner != ESP32_BUS_TYPE_LEDC && !canReadAdc(owner);
+    }
+
+    template <size_t PinCount>
+    std::array<peripheral_bus_type_t, PinCount> readPinOwners()
+    {
+        std::array<peripheral_bus_type_t, PinCount> owners;
+        for (size_t pin = 0; pin < PinCount; ++pin)
+        {
+            owners[pin] = readPinOwner(pin);
+        }
+        return owners;
+    }
+
+    template <size_t PinCount>
+    String pinOwnersJson(const std::array<peripheral_bus_type_t, PinCount> &owners)
+    {
+        String json = "{";
+        for (size_t pin = 0; pin < PinCount; ++pin)
+        {
+            const auto owner = owners[pin];
+            if (owner == ESP32_BUS_TYPE_INIT || owner == ESP32_BUS_TYPE_MAX)
+            {
+                continue;
+            }
+            if (json.length() > 1)
+            {
+                json += ',';
+            }
+            String label = perimanGetTypeName(owner);
+            label.replace('_', ' ');
+            json += "\"" + String(pin) + "\":\"" + label + "\"";
+        }
+        json += '}';
+        return json;
     }
 
 #ifdef GPIOVIEWER_V4_SUPPORTS_TOUCH

@@ -16,8 +16,9 @@ Keep v4-specific code in `src/detail/gpio_viewer_core_v4.h`. Use v4-only compile
 
 ## Live peripheral ownership
 
-- [ ] **Detect and report Arduino-tracked pin ownership.** Use `perimanGetPinBusType()` for the I²C, SPI, and UART checks. The current `#ifdef ESP32_BUS_TYPE_*` checks omit enum values. Honor `setSkipPeripheralPins(false)`. Add an optional owner label to `gpio-state` events and update it when a driver claims or releases a pin, even if its level stays the same. Include v4 PARLIO TX/RX when a driver registers ownership. [Arduino peripheral manager](https://github.com/espressif/arduino-esp32/blob/4.0.0/cores/esp32/esp32-hal-periman.h)
-  - [ ] **Web app update.** Show the owner label in Pin Details. Update or clear it as `gpio-state` events report that a driver claimed or released the pin.
+- [x] **Detect and report Arduino-tracked pin ownership.** On v4, send full `pin-ownership` snapshots on `/events` so claims and releases are visible even when the signal level stays the same. Use the Arduino role names from `perimanGetPinBusType()` and `perimanGetTypeName()`, including PARLIO TX/RX when a driver registers them. Honor `setSkipPeripheralPins(false)` with read-only level sampling on peripheral pins. [Arduino peripheral manager](https://github.com/espressif/arduino-esp32/blob/4.0.0/cores/esp32/esp32-hal-periman.h)
+  - [x] **Web app update.** Show Current assignment in Pin Details and update or clear it when a `pin-ownership` snapshot arrives.
+  - [ ] Publish the updated web app bundle and verify the row from the board’s hosted viewer.
 
 ## Validation
 
@@ -25,4 +26,5 @@ Keep v4-specific code in `src/detail/gpio_viewer_core_v4.h`. Use v4-only compile
 - [x] Confirmed live Touch detection on ESP32-S3. Verified GPIO 1–14 in the linked v4 firmware’s touch map.
 - [ ] On ESP32-S3, check `/pinfunctions` and the viewer’s Pin Details for Wake-capable badges on GPIO 0–21.
 - [ ] Verify the ESP32-S31 ADC status and check that the viewer accepts responses from firmware that predates the new fields.
+- [x] On ESP32-S3, verified live `/events` ownership snapshots for GPIO, LEDC, one-shot ADC, and UART, alongside `gpio-state` updates.
 - [ ] Exercise I²C, SPI, and UART ownership changes and verify that the skip setting and live labels follow the current owner.
