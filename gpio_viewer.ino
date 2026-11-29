@@ -11,8 +11,7 @@ GPIOViewer gpio_viewer;
 struct PWM_PINS
 {
   int pin;
-  int channel;
-  uint16_t level;
+  uint32_t level;
 };
 
 #define TEST_ESP32_S3
@@ -29,7 +28,6 @@ struct PWM_PINS
 #define ROTARY_PIN_B 22
 #define ROTARY_PUSH_BUTTON 22 // Not used
 #define SLOW_PWM_PIN 27
-#define SLOW_PMW_CHANNEL 5
 
 SimpleRotary rotary(ROTARY_PIN_A, ROTARY_PIN_B, ROTARY_PUSH_BUTTON);
 
@@ -44,7 +42,7 @@ byte analogValue = 0;
 const int freq = 200;
 const int resolution = 16;
 
-PWM_PINS test_pwm_pins[] = {{15, 0}, {2, 1}, {0, 2}, {4, 3}};
+PWM_PINS test_pwm_pins[] = {{15, 0}, {2, 0}, {0, 0}, {4, 0}};
 const int testPWMPinsCount = sizeof(test_pwm_pins) / sizeof(test_pwm_pins[0]);
 #endif
 
@@ -56,7 +54,6 @@ const int testPWMPinsCount = sizeof(test_pwm_pins) / sizeof(test_pwm_pins[0]);
 #define ROTARY_PUSH_BUTTON 42 // Not used
 
 #define SLOW_PWM_PIN 20
-#define SLOW_PMW_CHANNEL 5
 
 SimpleRotary rotary(ROTARY_PIN_A, ROTARY_PIN_B, ROTARY_PUSH_BUTTON);
 
@@ -71,7 +68,7 @@ int analogValue = 0;
 const int freq = 1000;
 const int resolution = 10;
 
-PWM_PINS test_pwm_pins[] = {{17, 0, 0}, {18, 1, 0}, {8, 2, 0}, {3, 3, 0}};
+PWM_PINS test_pwm_pins[] = {{17, 0}, {18, 0}, {8, 0}, {3, 0}};
 const int testPWMPinsCount = sizeof(test_pwm_pins) / sizeof(test_pwm_pins[0]);
 #endif
 
@@ -79,7 +76,6 @@ const int testPWMPinsCount = sizeof(test_pwm_pins) / sizeof(test_pwm_pins[0]);
 #define INPUT_PIN 2
 
 #define SLOW_PWM_PIN 20
-#define SLOW_PMW_CHANNEL 5
 
 int test_digital_pins[] = {3, 4, 6};
 const int testDigitalPinsCount = sizeof(test_digital_pins) / sizeof(test_digital_pins[0]);
@@ -92,7 +88,7 @@ int analogValue = 0;
 const int freq = 1000;
 const int resolution = 10;
 
-PWM_PINS test_pwm_pins[] = {{10, 0, 0}, {9, 1, 0}, {8, 2, 0}, {20, 3, 0}};
+PWM_PINS test_pwm_pins[] = {{10, 0}, {9, 0}, {8, 0}, {20, 0}};
 const int testPWMPinsCount = sizeof(test_pwm_pins) / sizeof(test_pwm_pins[0]);
 #endif
 
@@ -153,49 +149,39 @@ void test_loop_debug() {
 #endif
 
 #if defined(TEST_ESP32) || defined(TEST_ESP32_S3)
-uint32_t getMaxDutyCycle(int resolution)
+uint32_t getMaxLedcDuty(int resolution)
 {
-  return (1 << resolution) - 1;
+#if ESP_ARDUINO_VERSION_MAJOR >= 4
+  return 1UL << resolution;
+#else
+  return (1UL << resolution) - 1;
+#endif
 }
 
 void slowPWMPin(void *pvParameters)
 {
-  // Setup
-#if ESP_ARDUINO_VERSION_MAJOR >= 3
-  ledcAttach(SLOW_PWM_PIN, 5000, 8);
-  uint8_t slow_level = 0;
-#else
-  ledcSetup(SLOW_PMW_CHANNEL, 5000, 8);
-  ledcAttachPin(SLOW_PWM_PIN, SLOW_PMW_CHANNEL);
-  uint8_t slow_level = 0;
-  // Serial.printf("SLOW_PWM_PIN=%d\n", SLOW_PWM_PIN);
-#endif
+  const int slowResolution = 8;
+  const uint32_t maxDuty = getMaxLedcDuty(slowResolution);
+  uint32_t level = 0;
+  ledcAttach(SLOW_PWM_PIN, 5000, slowResolution);
 
-  // Loop
   for (;;)
-  { // Infinite loop
-    // Serial.printf("ledcWrite=%d\n", slow_level);
-    ledcWrite(SLOW_PMW_CHANNEL, slow_level += 20);
+  {
+    ledcWrite(SLOW_PWM_PIN, level);
     delay(2000);
+    level = level == maxDuty ? 0 : min(level + 20, maxDuty);
   }
 }
 
 void TestPWMPin(void *pvParameters)
 {
   // Setup
-  uint16_t amount = 0;
+  const uint32_t maxDuty = getMaxLedcDuty(resolution);
+  const uint32_t dutyStep = maxDuty / testPWMPinsCount;
   for (int i = 0; i < testPWMPinsCount; i++)
   {
-    amount += (getMaxDutyCycle(resolution) / testPWMPinsCount);
-
-#if ESP_ARDUINO_VERSION_MAJOR >= 3
     ledcAttach(test_pwm_pins[i].pin, freq, resolution);
-#else
-    ledcSetup(test_pwm_pins[i].channel, freq, resolution);
-    ledcAttachPin(test_pwm_pins[i].pin, test_pwm_pins[i].channel);
-#endif
-
-    test_pwm_pins[i].level = amount;
+    test_pwm_pins[i].level = (i + 1) * dutyStep;
   }
   for (int i = 0; i < analogPinsCount; i++)
   {
@@ -207,17 +193,10 @@ void TestPWMPin(void *pvParameters)
   {
     for (int i = 0; i < testPWMPinsCount; i++)
     {
-#if ESP_ARDUINO_VERSION_MAJOR == 3
-      ledcWrite(test_pwm_pins[i].pin, test_pwm_pins[i].level);
-#else
-      ledcWrite(test_pwm_pins[i].channel, test_pwm_pins[i].level);
-#endif
+      auto &pwmPin = test_pwm_pins[i];
+      ledcWrite(pwmPin.pin, pwmPin.level);
       delay(150);
-      test_pwm_pins[i].level += (getMaxDutyCycle(resolution) / 4);
-      if (test_pwm_pins[i].level > getMaxDutyCycle(resolution))
-      {
-        test_pwm_pins[i].level = 0;
-      }
+      pwmPin.level = pwmPin.level == maxDuty ? 0 : min(pwmPin.level + dutyStep, maxDuty);
     }
   }
 }
@@ -259,7 +238,7 @@ void TestAnalogPin(void *pvParameters)
     for (int i = 0; i < analogPinsCount; i++)
     {
       analogValue += (i * 3);
-      if (analogValue > getMaxDutyCycle(8))
+      if (analogValue > 255)
       {
         analogValue = 0;
       }

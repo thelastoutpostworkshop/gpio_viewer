@@ -36,8 +36,9 @@ const String baseURL = "https://thelastoutpostworkshop.github.io/microcontroller
 #endif
 
 #include "esp32-hal-periman.h"
-#include "soc/gpio_struct.h"
 #include "soc/soc_caps.h"
+#include <Arduino.h>
+#include <driver/gpio.h>
 #include <Esp.h>
 #include <esp_chip_info.h>
 #include <esp_system.h>
@@ -54,8 +55,9 @@ String arduinoCoreVersion = "";
 #define maxGPIOPins 49
 #endif
 
-#if defined(GPIO_PIN_COUNT) && (GPIO_PIN_COUNT > 32)
-#define SUPPORT_EXTENDED_GPIO
+// ESP32-S31 uses a comparator ADC instead of the 12-bit analogRead() API.
+#if SOC_ADC_SUPPORTED && !defined(CONFIG_IDF_TARGET_ESP32S31)
+#define GPIOVIEWER_SUPPORTS_ADC
 #endif
 
 #define sentIntervalIfNoActivity 1000L // If no activity for this interval, resend to show connection activity
@@ -170,7 +172,7 @@ public:
 // #ifdef GPIOVIEWER_ESP32CORE_VERSION_3
 //         readValidPins();
 // #endif
-#if defined(SOC_ADC_SUPPORTED) && defined(GPIOVIEWER_ESP32CORE_VERSION_3)
+#ifdef GPIOVIEWER_SUPPORTS_ADC
         readADCPinsConfiguration();
 #endif
 #if defined(SOC_TOUCH_SENSOR_NUM) && defined(GPIOVIEWER_ESP32CORE_VERSION_3)
@@ -774,18 +776,15 @@ private:
     }
 
 #ifdef GPIOVIEWER_ESP32CORE_VERSION_3
-    int mapLedcReadTo8Bit(int gpioNum, int channel, uint32_t *originalValue)
+    int mapLedcReadTo8Bit(uint32_t duty, uint8_t resolution)
     {
-        ledc_channel_handle_t *bus = (ledc_channel_handle_t *)perimanGetPinBus(gpioNum, ESP32_BUS_TYPE_LEDC);
-        if (bus != NULL)
-        {
-            uint8_t resolution;
-            resolution = bus->channel_resolution;
-            uint32_t maxDutyCycle = (1 << resolution) - 1;
-            *originalValue = ledcRead(gpioNum);
-            return map(*originalValue, 0, maxDutyCycle, 0, 255);
-        }
-        return 0;
+        // Core 4 uses 2^resolution for full duty. Core 3 accepts one less,
+        // but the hardware can still report 2^resolution at full duty.
+        uint32_t maxDutyCycle = 1UL << resolution;
+#if ESP_ARDUINO_VERSION_MAJOR < 4
+        --maxDutyCycle;
+#endif
+        return duty >= maxDutyCycle ? 255 : map(duty, 0, maxDutyCycle, 0, 255);
     }
     bool isPinPMW(int gpioNum)
     {
@@ -911,7 +910,7 @@ private:
 #endif
         return false;
     }
-#ifdef SOC_ADC_SUPPORTED
+#ifdef GPIOVIEWER_SUPPORTS_ADC
     void
     readADCPinsConfiguration(void)
     {
@@ -932,37 +931,19 @@ private:
             }
 #endif
             channel = digitalPinToAnalogChannel(i);
-            if (channel != -1)
+            if (channel == -1)
             {
-#ifdef SUPPORT_EXTENDED_GPIO
-                if (i >= 32)
-                {
-                    // Check the extended bank using enable1
-                    if (GPIO.enable1.val & (1 << (i - 32)))
-                    {
-                        // Pin is configured as OUTPUT (e.g., SPI may have taken over), skip it
-                        continue;
-                    }
-                }
-                else
-                {
-                    // For pins 0-31, check the base register
-                    if (GPIO.enable1.val & (1 << i))
-                    {
-                        continue;
-                    }
-                }
-#else
-                if (GPIO.enable.val & (1 << i))
-                {
-                    // If GPIO has been configured as OUTPUT (for example by SPI), we cannot read it
-                    continue;
-                }
-#endif
-                // This ADC pin can be safely read
-                ADCPins[ADCPinsCount] = i;
-                ADCPinsCount++;
+                continue;
             }
+
+            // Skip ADC-capable pins already configured as outputs, including by peripherals.
+            if (*portModeRegister(i >= 32) & (1UL << (i % 32)))
+            {
+                continue;
+            }
+
+            ADCPins[ADCPinsCount] = i;
+            ADCPinsCount++;
         }
         // Serial.printf("GPIOViewer >> %d pins support ADC on your board\n", ADCPinsCount);
     }
@@ -1009,24 +990,14 @@ private:
 
     int readGPIO(int gpioNum, uint32_t *originalValue, pinTypes *pintype)
     {
-        int value;
-        int channel = getLedcChannelForPin(gpioNum);
-        if (channel != -1)
+        const auto *bus = static_cast<const ledc_channel_handle_t *>(perimanGetPinBus(gpioNum, ESP32_BUS_TYPE_LEDC));
+        if (bus != nullptr)
         {
-            // This is an explicitely defined PWM Pin
-            value = mapLedcReadTo8Bit(gpioNum, channel, originalValue);
+            const uint8_t resolution = bus->channel_resolution;
+            // The sampling loop uses physical GPIO numbers, even on pin-remapped boards.
+            *originalValue = (ledcRead)(gpioNum);
             *pintype = PWMPin;
-            return value;
-        }
-
-        uint32_t ledc_value = ledcRead(gpioNum);
-        if (ledc_value != 0)
-        {
-            // This is an implicit PWM Pin (direct analogWrite call without explicit ledcAttach)
-            value = mapLedcReadTo8Bit(gpioNum, 0, originalValue);
-            *pintype = PWMPin;
-
-            return ledc_value;
+            return mapLedcReadTo8Bit(*originalValue, resolution);
         }
 
         if (skipPeripheralPins && isPinOnPeripheralBus(gpioNum))
@@ -1036,21 +1007,20 @@ private:
             return 0;
         }
 
-#ifdef SOC_ADC_SUPPORTED
+#ifdef GPIOVIEWER_SUPPORTS_ADC
         uint32_t analog_value = readADCPin(gpioNum);
         if (analog_value != 0)
         {
             *originalValue = analog_value;
             *pintype = analogPin;
             // Map value using the default resolution of 12 bits
-            value = map(analog_value, 0, 4095, 0, 255);
-            return value;
+            return map(analog_value, 0, 4095, 0, 255);
         }
 #endif
 
         // Assume this is a digital pin
         *pintype = digitalPin;
-        value = digitalRead(gpioNum);
+        int value = digitalRead(gpioNum);
         *originalValue = value;
         if (value == 1)
         {

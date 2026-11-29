@@ -23,13 +23,13 @@
 
 ### Installation VSCode + PlatformIO
 
-> ℹ️ GPIOViewer requires Arduino-ESP32 core **3.x or newer**. PlatformIO's official `espressif32` platform currently uses Arduino-ESP32 core 2.x, even when it is up to date. Use the core-3-compatible `pioarduino` platform below.<br>
+> ℹ️ The `pioarduino` platform below uses Arduino-ESP32 4.0.0 and requires PlatformIO Core 6.2 or newer. [Pioarduino Core releases](https://github.com/pioarduino/platformio-core/releases)<br>
 
 Add (or change) the following in your `platformio.ini` file. Replace `<your-esp32-board>` with your board's PlatformIO board ID (for example, `esp32dev`):
 
 ```
 [env:your_board]
-platform = https://github.com/pioarduino/platform-espressif32/releases/download/stable/platform-espressif32.zip
+platform = https://github.com/pioarduino/platform-espressif32/releases/download/61.04.00/platform-espressif32.zip
 board = <your-esp32-board>
 framework = arduino
 
@@ -95,8 +95,9 @@ gpio_viewer.connectToWifi("Your SSID network", "Your WiFi Password");
 
 ## Espressif Arduino ESP32 Core Compatibility
 
-- The Espressif ESP32 Arduino Core that is installed in your system will need to be v3.0.0 or greater, in order for GPIO viewer to compile properly.
+- GPIOViewer supports Espressif Arduino-ESP32 core 3.x and 4.x.
 - If you want support for the Arduino Core v2.x, use version 1.6.3 of the GPIOViewer library.
+- GPIOViewer skips ADC monitoring on ESP32-S31 because that chip uses a comparator ADC with a different readout format.
 
 ## Performance
 
