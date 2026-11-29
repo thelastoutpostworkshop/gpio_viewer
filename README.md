@@ -114,11 +114,11 @@ Contributors are welcomed! If you want to submit pull requests, [here is how you
 
 ## Troubleshooting
 
-### Last tested to be working on :
+### Last tested to be working on
 
-- v3.3.12 [ESP32 Arduino Core](https://github.com/espressif/arduino-esp32)
-- v3.6.1 [Async TCP](https://github.com/ESP32Async/AsyncTCP)
-- v3.12.1 [ESP Async WebServer](https://github.com/ESP32Async/ESPAsyncWebServer)
+- Versions 3.3.13 and 4.0.0 of [Arduino-ESP32](https://github.com/espressif/arduino-esp32)
+- Version 3.6.1 of [Async TCP](https://github.com/ESP32Async/AsyncTCP)
+- Version 3.12.1 of [ESP Async WebServer](https://github.com/ESP32Async/ESPAsyncWebServer)
 
 ### Conflicts with pin function detection on some boards
 
