@@ -7,7 +7,7 @@ profiles:
     libraries:
       - ESP Async WebServer (3.12.1)
       - Async TCP (3.6.1)
-      - dir: ../..
+      - GPIOViewer (1.8.0)
     port: COM6
     port_config:
       baudrate: "115200"
@@ -23,4 +23,4 @@ profiles:
     libraries:
       - ESP Async WebServer (3.12.1)
       - Async TCP (3.6.1)
-      - dir: ../..
+      - GPIOViewer (1.8.0)

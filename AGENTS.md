@@ -21,6 +21,7 @@ GPIOViewer monitors GPIO, PWM, ADC, heap, and PSRAM on ESP32 boards. The Arduino
 - For firmware updates on the connected board, compile and upload the requested profile through Arduino Maker Workshop MCP. Call `list_connected_sketches` first and use `list_ports` to discover the current port before uploading the compiled build. Both development profiles currently set `EraseFlash=all`.
 - After uploading, verify the running build over Wi-Fi with `/espinfo`, `/release`, or the endpoint that exercises the change. Use `TODO.md` for open implementation and hardware validation checks.
 - For CLI validation, run `arduino-cli compile --profile Core_4` from the repository root or `arduino-cli compile --profile example_v4` from `examples/gpioviewer`. Arduino IDE's bundled CLI is available as a fallback. Run `pio run` from `examples/platformio` to validate that example.
+- The shipped Arduino example profiles pin a Library Manager release. To test the example against a source checkout, copy `examples/gpioviewer` to a temporary folder named `gpioviewer`. In the copy's `sketch.yaml`, replace `- GPIOViewer (version)` with `- dir: 'absolute path to the checkout'` and compile the selected profile there. The Arduino Library Manager indexer requires string entries in the shipped profiles.
 
 ## Web app and telemetry
 

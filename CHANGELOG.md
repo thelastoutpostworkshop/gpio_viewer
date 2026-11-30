@@ -5,7 +5,7 @@
 ### Compatibility
 
 - Added Arduino-ESP32 4.x support alongside 3.x. Sketches continue to include `<gpio_viewer.h>`.
-- Updated the Arduino examples to build against the local library and added a core v4 profile. The PlatformIO example now uses pioarduino with Arduino-ESP32 4.0.0. The examples use ESP Async WebServer 3.12.1 and AsyncTCP 3.6.1.
+- Added a core v4 profile to the Arduino example. The PlatformIO example builds against the local library using pioarduino with Arduino-ESP32 4.0.0. Both examples use ESP Async WebServer 3.12.1 and AsyncTCP 3.6.1.
 
 ### Pin monitoring
 
